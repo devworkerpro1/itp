@@ -1,0 +1,36 @@
+name: Scaffold
+on:
+  issues:
+    types: [labeled] 
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  scaffold:
+    if: github.event.label.name == 'scaffold'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      N: ${{ github.event.issue.number }}
+      TITLE: ${{ github.event.issue.title }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          SLUG=$(echo "$TITLE | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//'
+          BR="scaffold/$N-$SLUG"
+          if git ls-remote --exit --exit-code --heads origin "$BR" > /dev/null; then
+            gh issue comment "$N" --body "Branch $BR already exists"
+            exit 0
+          fi
+          git switch -c "$BR"
+          mkdir -p docs
+          printf '# %s\n\nTODO: write this page. \n'
+          git config user.name "scaffold-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs
+          git commit -m "Scaffold $SLUG"
+          git push origin "$BR"
+          gh pr create --base main --head "$BR" --title "Scaffold: $TITLE" --body "Closes #$N"
+          echo "Opened PR for #$N on $BR" >> "$GITHUB_STEP_SUMMARY"
