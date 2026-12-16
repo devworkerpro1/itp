@@ -26,7 +26,7 @@ jobs:
           fi
           git switch -c "$BR"
           mkdir -p docs
-          printf '# %s\n\nTODO: write this page. \n'
+          printf '# %s\n\nTODO: write this page.\n' "$TITLE" > "docs/$SLUG.md"
           git config user.name "scaffold-bot"
           git config user.email "bot@users.noreply.github.com"
           git add docs
