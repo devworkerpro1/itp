@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          SLUG=$(echo "$TITLE | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//'
+          SLUG=$(echo "$TITLE | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//')
           BR="scaffold/$N-$SLUG"
           if git ls-remote --exit --exit-code --heads origin "$BR" > /dev/null; then
             gh issue comment "$N" --body "Branch $BR already exists"
